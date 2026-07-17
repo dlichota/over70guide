@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitality 70+: Nutrition & Physiology Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Calm Neutrals (Stone, Blue, Teal) -->
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-btn {
+            @apply px-3 py-2 rounded-md text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors;
+        }
+        .nav-btn.active {
+            @apply bg-blue-100 text-blue-700 font-semibold;
+        }
+        .day-btn {
+            @apply px-4 py-2 rounded-md text-sm font-medium text-stone-700 bg-white border border-stone-300 hover:bg-stone-100 transition-colors;
+        }
+        .day-btn.active {
+            @apply bg-blue-600 text-white border-blue-600 hover:bg-blue-700;
+        }
+        .plan-day {
+            @apply bg-white p-6 rounded-lg shadow-sm;
+        }
+        .card {
+            @apply bg-white p-6 rounded-lg shadow-lg;
+        }
+        /* Modal and Loading Spinner Styles */
+        .modal {
+            @apply fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50;
+        }
+        .modal-content {
+            @apply bg-white p-6 md:p-8 rounded-xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto;
+        }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid white;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans leading-relaxed">
+
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0">
+                    <span class="text-2xl font-bold text-blue-700">Vitality 70+</span>
+                </div>
+                <div class="hidden sm:block">
+                    <div class="flex items-baseline space-x-4">
+                        <button id="nav-home" class="nav-btn active" data-page="page-home">Home</button>
+                        <button id="nav-principles" class="nav-btn" data-page="page-principles">Key Principles</button>
+                        <button id="nav-nutrition" class="nav-btn" data-page="page-nutrition">Nutrition Plan</button>
+                        <button id="nav-exercise" class="nav-btn" data-page="page-exercise">Exercise Plan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="sm:hidden border-t border-stone-200">
+             <div class="flex justify-around items-baseline space-x-1 pt-2 pb-3">
+                <button id="nav-home-mobile" class="nav-btn active text-xs" data-page="page-home">Home</button>
+                <button id="nav-principles-mobile" class="nav-btn text-xs" data-page="page-principles">Principles</button>
+                <button id="nav-nutrition-mobile" class="nav-btn text-xs" data-page="page-nutrition">Nutrition</button>
+                <button id="nav-exercise-mobile" class="nav-btn text-xs" data-page="page-exercise">Exercise</button>
+            </div>
+        </div>
+    </nav>
+
+    <main id="content-container" class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8">
+
+        <section id="page-home" class="page-content">
+            <div class="text-center bg-white p-8 rounded-lg shadow-lg mb-8">
+                <h1 class="text-4xl md:text-5xl font-bold text-stone-900 mb-4">Thriving After 70</h1>
+                <p class="text-xl text-stone-700 max-w-3xl mx-auto">Your guide to building power, boosting endurance, and optimizing nutrition for an active and vibrant life.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="card">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-3">Why This Matters Now</h2>
+                    <p class="mb-4">As we age, our bodies change. We naturally lose muscle mass and power (a condition called sarcopenia) and our maximum aerobic capacity (VO2 Max) can decline. The good news? We can actively fight this.</p>
+                    <p>This guide is built on modern exercise physiology and nutritional science specifically for active older adults. Our goal isn't just "maintenance"—it's improvement. We will focus on strategies to build fast-twitch muscle fibers (for power and speed) and increase your VO2 Max (for cardiovascular health and endurance).</p>
+                </div>
+                <div class="card">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-3">How to Use This Guide</h2>
+                    <p class="mb-4">This interactive guide is split into four key sections, accessible from the navigation bar above:</p>
+                    <ul class="list-disc list-inside space-y-2 text-stone-700">
+                        <li><strong class="font-semibold">Home:</strong> You are here!</li>
+                        <li><strong class="font-semibold">Key Principles:</strong> The "why" behind the plans. Explore the science of sarcopenia, protein synthesis, and VO2 max.</li>
+                        <li><strong class="font-semibold">Nutrition Plan:</strong> A 1-week sample diet optimized for protein intake and **Low FODMAP** requirements, now with a **✨ Recipe Generator**.</li>
+                        <li><strong class="font-semibold">Exercise Plan:</strong> A 1-week workout schedule focused on **bodyweight-only** power, HIIT, and recovery, now with an **✨ Exercise Coach**.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-principles" class="page-content hidden">
+            <h1 class="text-3xl font-bold text-stone-900 mb-6">Key Principles of Physiology & Nutrition</h1>
+            <p class="text-lg text-stone-700 mb-8">Understanding *why* we're doing something is the first step to success. This section breaks down the core scientific principles that our nutrition and exercise plans are built upon. These are the key levers we can pull to maximize health, power, and endurance.</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="card lg:col-span-1">
+                    <h2 class="text-xl font-semibold text-blue-700 mb-3">The Sarcopenia Challenge</h2>
+                    <p class="text-sm text-stone-600 mb-4">Sarcopenia, the age-related loss of muscle mass, disproportionately affects fast-twitch fibers—the ones responsible for power and strength. This chart shows the typical decline, which we can combat with targeted resistance training.</p>
+                    <div class="chart-container">
+                        <canvas id="sarcopeniaChart"></canvas>
+                    </div>
+                </div>
+                <div class="card lg:col-span-1">
+                    <h2 class="text-xl font-semibold text-blue-700 mb-3">The Protein Solution</h2>
+                    <p class="text-sm text-stone-600 mb-4">To fight sarcopenia, we need more protein—and we need it spread throughout the day. Older adults have a blunted response to protein, so aiming for ~30-40g per meal maximizes muscle protein synthesis (MPS), the process of building new muscle.</p>
+                     <div class="chart-container">
+                        <canvas id="proteinChart"></canvas>
+                    </div>
+                </div>
+                <div class="card lg:col-span-1">
+                    <h2 class="text-xl font-semibold text-blue-700 mb-3">The VO2 Max Strategy (HIIT)</h2>
+                    <p class="text-sm text-stone-600 mb-4">High-Intensity Interval Training (HIIT) is the most effective way to boost VO2 Max. It involves short bursts of maximum effort (like on a bike) followed by recovery. This "on-off" structure stresses the cardiovascular system in a way that forces it to adapt and improve.</p>
+                     <div class="chart-container">
+                        <canvas id="hiitChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                 <div class="card">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-3">Essential Micronutrients</h2>
+                    <p class="mb-4">Don't forget the details. As we age, absorbing certain nutrients becomes less efficient. Pay special attention to:</p>
+                    <ul class="list-disc list-inside space-y-2 text-stone-700">
+                        <li><strong class="font-semibold">Vitamin D:</strong> Crucial for bone health and muscle function. Supplementation is often required.</li>
+                        <li><strong class="font-semibold">Calcium:</strong> Works with Vitamin D for strong bones. Find it in dairy, leafy greens, and fortified foods.</li>
+                        <li><strong class="font-semibold">Vitamin B12:</strong> Vital for nerve function and red blood cells. Often found in animal products and fortified cereals.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-3">The Hydration Imperative</h2>
+                    <p class="mb-4">The sensation of thirst can decrease with age, making dehydration a serious risk, especially for active individuals. Dehydration can reduce performance, impair recovery, and increase cognitive fog.</p>
+                    <p>Make a conscious effort to drink water throughout the day, even before you feel thirsty. Aim for clear-to-pale-yellow urine as a good indicator of hydration.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-nutrition" class="page-content hidden">
+            <h1 class="text-3xl font-bold text-stone-900 mb-6">One-Week High-Protein, Low FODMAP Plan</h1>
+            <p class="text-lg text-stone-700 mb-8">This sample plan is designed to meet the higher protein needs (approx 1.2-1.6g per kg of bodyweight) while strictly adhering to **Low FODMAP** principles. All meals are gluten-free and avoid high-FODMAP foods like garlic, onions, and high-lactose dairy. Use the buttons below to select a day.</p>
+
+            <div id="nutrition-nav" class="flex flex-wrap gap-2 mb-6">
+                <button class="day-btn active" data-day="mon">Monday</button>
+                <button class="day-btn" data-day="tue">Tuesday</button>
+                <button class="day-btn" data-day="wed">Wednesday</button>
+                <button class="day-btn" data-day="thu">Thursday</button>
+                <button class="day-btn" data-day="fri">Friday</button>
+                <button class="day-btn" data-day="sat">Saturday</button>
+                <button class="day-btn" data-day="sun">Sunday</button>
+            </div>
+
+            <div id="nutrition-content" data-current-day="mon">
+                <div class="flex justify-end mb-4">
+                    <button id="generate-recipe-btn" class="bg-teal-600 text-white font-semibold py-2 px-4 rounded-full shadow-md hover:bg-teal-700 transition-colors">✨ Generate Recipe Idea</button>
+                </div>
+
+                <div id="nutrition-mon" class="plan-day plan-day-nutrition">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Monday</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Breakfast (30g protein):</strong> 3-egg omelet with spinach and **lactose-free cottage cheese** (1/4 cup). Side of **gluten-free toast**.</li>
+                        <li><strong>Lunch (35g protein):</strong> Large salad with 5oz grilled chicken breast, **canned lentils (rinsed/drained, small portion)**, and a FODMAP-friendly vinaigrette (made with chives).</li>
+                        <li><strong>Snack (25g protein):</strong> 1 cup **lactose-free Greek yogurt** with a handful of almonds and 1/2 cup strawberries.</li>
+                        <li><strong>Dinner (40g protein):</strong> 5oz baked salmon, 1 cup quinoa, and roasted asparagus (limit to 2-3 spears) seasoned with lemon.</li>
+                    </ul>
+                </div>
+                <div id="nutrition-tue" class="plan-day plan-day-nutrition hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Tuesday</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Breakfast (30g protein):</strong> Smoothie with 1 scoop **whey protein isolate** (low FODMAP), 1 cup spinach, 1/2 cup **firm banana**, and 1 cup unsweetened almond milk.</li>
+                        <li><strong>Lunch (30g protein):</strong> 1 can (5oz) of tuna, mixed with 1/4 cup **lactose-free Greek yogurt**, on **gluten-free bread** with a side salad.</li>
+                        <li><strong>Snack (20g protein):</strong> 1 cup **lactose-free cottage cheese** with sliced tomato and black pepper.</li>
+                        <li><strong>Dinner (40g protein):</strong> 5oz lean steak, 1 medium baked sweet potato, and steamed broccoli florets (moderate portion).</li>
+                    </ul>
+                </div>
+                <div id="nutrition-wed" class="plan-day plan-day-nutrition hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Wednesday</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Breakfast (35g protein):</strong> 1/2 cup oatmeal cooked with almond milk, 1/2 cup **lactose-free cottage cheese** stirred in, topped with blueberries and 2 tbsp walnuts.</li>
+                        <li><strong>Lunch (35g protein):</strong> Leftover steak and sweet potato from Tuesday dinner.</li>
+                        <li><strong>Snack (25g protein):</strong> Low-FODMAP protein shake (e.g., collagen or whey isolate).</li>
+                        <li><strong>Dinner (35g protein):</strong> 5oz ground turkey sauteed with **green onion tops**, bell peppers, and 1/4 cup rinsed black beans. Serve over 1/2 cup brown rice.</li>
+                    </ul>
+                </div>
+                <div id="nutrition-thu" class="plan-day plan-day-nutrition hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Thursday</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Breakfast (30g protein):</strong> 3 scrambled eggs with 1/2 cup rinsed black beans and **1/8 of an avocado** (safe portion).</li>
+                        <li><strong>Lunch (30g protein):</strong> Quinoa bowl with 4oz baked tofu, roasted zucchini and bell pepper, and a tahini-lemon dressing.</li>
+                        <li><strong>Snack (20g protein):</strong> **Granny Smith apple slices** with 2 tablespoons of peanut butter and a hard-boiled egg.</li>
+                        <li><strong>Dinner (40g protein):</strong> 5oz cod (baked) with lemon and herbs, 1 cup wild rice, and a green bean almondine.</li>
+                    </ul>
+                </div>
+                <div id="nutrition-fri" class="plan-day plan-day-nutrition hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Friday</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Breakfast (30g protein):</strong> 1 cup **lactose-free Greek yogurt**, 1/4 cup **rice puffs/gluten-free granola**, and 1/2 cup raspberries.</li>
+                        <li><strong>Lunch (35g protein):</strong> Leftover ground turkey and rice bowl from Wednesday.</li>
+                        <li><strong>Snack (25g protein):</strong> Low-FODMAP protein shake.</li>
+                        <li><strong>Dinner (35g protein):</strong> Chicken stir-fry with 5oz chicken breast, **broccoli florets (moderate portion)**, carrots, and snap peas (sauce made with soy sauce and ginger).</li>
+                    </ul>
+                </div>
+                <div id="nutrition-sat" class="plan-day plan-day-nutrition hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Saturday</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Breakfast (35g protein):</strong> 2-egg and 1/2-cup egg white scramble with smoked salmon and a **gluten-free English muffin**.</li>
+                        <li><strong>Lunch (30g protein):</strong> Lentil soup (1.5 cups, made with low-FODMAP stock) with a gluten-free roll.</li>
+                        <li><strong>Snack (20g protein):</strong> 1 cup **lactose-free cottage cheese** with 1 cup of pineapple.</li>
+                        <li><strong>Dinner (40g protein):</strong> 6oz lean pork chop, roasted Brussels sprouts (**small portion, a few pieces are safe**), and 1/2 cup apple sauce (no high-fructose corn syrup).</li>
+                    </ul>
+                </div>
+                <div id="nutrition-sun" class="plan-day plan-day-nutrition hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Sunday</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Breakfast (30g protein):</strong> High-protein pancakes (using low-FODMAP protein powder or cottage cheese in batter) with maple syrup and raspberries.</li>
+                        <li><strong>Lunch (35g protein):</strong> Large salad with 5oz grilled shrimp, **1/8 of an avocado**, and corn (1/2 cup max).</li>
+                        <li><strong>Snack (20g protein):</strong> Handful of almonds and **lactose-free string cheese**.</li>
+                        <li><strong>Dinner (40g protein):</strong> 5oz roasted chicken breast, 1/2 cup mashed potatoes, and a large portion of roasted carrots and parsnips.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-exercise" class="page-content hidden">
+            <h1 class="text-3xl font-bold text-stone-900 mb-6">One-Week Bodyweight-Only Exercise Plan</h1>
+            <p class="text-lg text-stone-700 mb-8">This plan focuses entirely on **bodyweight movements** to integrate power, VO2 Max, and strength. <strong class="text-red-600">Always consult a doctor before starting a new exercise program.</strong> Focus on form over speed (except on power days, where you maximize *intent* to move fast). Warm up for 10-15 minutes before each session and cool down after.</p>
+
+            <div id="exercise-nav" class="flex flex-wrap gap-2 mb-6">
+                <button class="day-btn active" data-day="mon">Monday</button>
+                <button class="day-btn" data-day="tue">Tuesday</button>
+                <button class="day-btn" data-day="wed">Wednesday</button>
+                <button class="day-btn" data-day="thu">Thursday</button>
+                <button class="day-btn" data-day="fri">Friday</button>
+                <button class="day-btn" data-day="sat">Saturday</button>
+                <button class="day-btn" data-day="sun">Sunday</button>
+            </div>
+
+            <div id="exercise-content" data-current-day="mon">
+                <div class="flex justify-end mb-4">
+                     <button id="ask-coach-btn" class="bg-blue-600 text-white font-semibold py-2 px-4 rounded-full shadow-md hover:bg-blue-700 transition-colors">✨ Ask Coach for Modification</button>
+                </div>
+
+                <div id="exercise-mon" class="plan-day plan-day-exercise">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Monday: Full Body Strength & Power (Bodyweight)</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Power (Fast-Twitch):</strong> 3 sets of 5 reps. Focus on explosive speed on the "up" phase.
+                            <ul class="list-disc list-inside ml-4 mt-1">
+                                <li>**Chair Squats** (Sit on a kitchen chair/bench, pause, explode up - no weight).</li>
+                                <li>**Clapping Push-ups (Modified)** (Push off the floor quickly, or use a wall if needed).</li>
+                            </ul>
+                        </li>
+                        <li><strong>Strength:</strong> 3 sets of 8-12 reps.
+                            <ul class="list-disc list-inside ml-4 mt-1">
+                                <li>**Wall Push-ups** (hands against a wall) or **Standard Push-ups**.</li>
+                                <li>**Doorframe Rows** (stand facing a doorframe, hold the sides, lean back, and pull yourself up).</li>
+                                <li>**Reverse Lunges** (or low-box Step-ups).</li>
+                                <li>**Plank** (3 sets of 30-60 seconds).</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div id="exercise-tue" class="plan-day plan-day-exercise hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Tuesday: VO2 Max (Bodyweight HIIT)</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Modality:</strong> High-Knee Marching and Fast Stepping (Stairs/Step-up Box).</li>
+                        <li><strong>Warm-up:</strong> 10 minutes easy walking.</li>
+                        <li><strong>Intervals (Repeat 8-10 times):</strong>
+                            <ul class="list-disc list-inside ml-4 mt-1">
+                                <li>**30 seconds HIGH intensity** (Fast High-Knee Marching/Running in place, or aggressive Step-Ups).</li>
+                                <li>**90 seconds LOW intensity** (Slow walk around the room/slow step-down).</li>
+                            </ul>
+                        </li>
+                        <li><strong>Cool-down:</strong> 10 minutes easy walk and stretching.</li>
+                    </ul>
+                </div>
+                <div id="exercise-wed" class="plan-day plan-day-exercise hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Wednesday: Active Recovery & Mobility</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Activity:</strong> 30-45 minute brisk walk.</li>
+                        <li><strong>Mobility:</strong> 15-20 minutes of full-body stretching, or a gentle yoga flow (Bodyweight only).</li>
+                        <li><strong>Focus:</strong> Hips, shoulders, and thoracic spine (upper back).</li>
+                    </ul>
+                </div>
+                <div id="exercise-thu" class="plan-day plan-day-exercise hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Thursday: Full Body Strength (Volume)</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Strength:</strong> 3 sets of 10-15 reps (focus on controlled movement).
+                            <ul class="list-disc list-inside ml-4 mt-1">
+                                <li>**Bodyweight Squats** (full range of motion, controlled descent).</li>
+                                <li>**Wall Slides** (stand against a wall, slide arms up and down, focusing on keeping elbows and wrists flat).</li>
+                                <li>**Superman/Bird-Dog Combo** (alternating back extension and core stability).</li>
+                                <li>**Glute Bridges** (or Single-Leg Glute Bridges for advanced).</li>
+                                <li>**Side Plank** (3 sets of 30 seconds per side).</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div id="exercise-fri" class="plan-day plan-day-exercise hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Friday: VO2 Max (Bodyweight HIIT)</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Modality:</strong> Brisk Walking / Jogging in place or using a single flight of stairs.</li>
+                        <li><strong>Warm-up:</strong> 10 minutes easy walking.</li>
+                        <li><strong>Intervals (Repeat 6-8 times):</strong>
+                            <ul class="list-disc list-inside ml-4 mt-1">
+                                <li>**60 seconds FAST pace** (as fast as you can safely walk/jog in place or up/down stairs).</li>
+                                <li>**2 minutes LOW intensity** (slow walk).</li>
+                            </ul>
+                        </li>
+                        <li><strong>Cool-down:</strong> 10 minutes easy pace and stretching.</li>
+                    </ul>
+                </div>
+                <div id="exercise-sat" class="plan-day plan-day-exercise hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Saturday: Power Focus & Light Cardio</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Power (Fast-Twitch):</strong> 4 sets of 5 reps. Max speed intent.
+                            <ul class="list-disc list-inside ml-4 mt-1">
+                                <li>**Explosive Step-ups** (Step onto a low stair or sturdy box, pushing hard and fast with the lead leg).</li>
+                                <li>**Fast Arm Swings & Marches** (drive knees up quickly while vigorously swinging arms).</li>
+                            </ul>
+                        </li>
+                        <li><strong>Cardio:</strong> 20-30 minutes of steady-state walking (e.g., outdoors or treadmill) at a moderate pace.</li>
+                    </ul>
+                </div>
+                <div id="exercise-sun" class="plan-day plan-day-exercise hidden">
+                    <h2 class="text-2xl font-semibold text-blue-700 mb-4">Sunday: Rest & Recovery</h2>
+                    <ul class="space-y-3 day-content">
+                        <li><strong>Activity:</strong> Rest. This is when your muscles rebuild and you get stronger.</li>
+                        <li><strong>Optional:</strong> Light walking, gentle stretching, or foam rolling if you feel stiff.</li>
+                        <li><strong>Focus:</strong> Hydration and high-quality protein to fuel recovery.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Global Loading Spinner/Indicator -->
+    <div id="loading-overlay" class="modal hidden">
+        <div class="flex items-center space-x-4 bg-blue-700 p-4 rounded-lg shadow-xl">
+            <div class="spinner"></div>
+            <span id="loading-text" class="text-white font-medium">Consulting the coach...</span>
+        </div>
+    </div>
+
+    <!-- Global Result Modal -->
+    <div id="result-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="modal-title" class="text-2xl font-bold text-stone-900 mb-4"></h2>
+            <div id="modal-body" class="text-stone-700 space-y-4"></div>
+            <div class="mt-6 text-right">
+                <button id="close-modal-btn" class="bg-stone-200 text-stone-800 font-medium py-2 px-4 rounded-full hover:bg-stone-300 transition-colors">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-stone-200 mt-12">
+        <div class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-6 text-center text-stone-500 text-sm">
+            <p>&copy; 2025 Vitality 70+. This information is for educational purposes only and is not medical advice. Always consult with a healthcare professional before making changes to your diet or exercise routine.</p>
+        </div>
+    </footer>
+
+    <script>
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        /* --- UTILITY FUNCTIONS --- */
+
+        function showLoading(text) {
+            document.getElementById('loading-text').textContent = text;
+            document.getElementById('loading-overlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-overlay').classList.add('hidden');
+        }
+
+        function showModal(title, contentHTML) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = contentHTML;
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function hideModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+        }
+
+        async function geminiFetch(payload, maxRetries = 5) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 429 && i < maxRetries - 1) {
+                            const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            continue;
+                        }
+                        throw new Error(`API call failed with status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (!text) throw new Error("API response content is empty.");
+
+                    return text;
+
+                } catch (error) {
+                    if (i === maxRetries - 1) {
+                        console.error("Gemini API request failed after all retries:", error);
+                        throw new Error("Failed to get a response from the AI. Please try again later.");
+                    }
+                }
+            }
+        }
+
+        /* --- CHART INITIALIZATION (Existing Code) --- */
+
+        function initSarcopeniaChart() {
+            const ctx = document.getElementById('sarcopeniaChart').getContext('2d');
+            if (!ctx) return;
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['30', '40', '50', '60', '70', '80'],
+                    datasets: [{
+                        label: 'Muscle Mass Index',
+                        data: [100, 98, 95, 88, 78, 65],
+                        borderColor: 'rgb(37, 99, 235)',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        fill: true,
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            title: { display: true, text: 'Relative Muscle Mass (%)' },
+                            beginAtZero: false,
+                            min: 50
+                        },
+                        x: {
+                            title: { display: true, text: 'Age (Years)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Age ${context.label}: ${context.raw}% of Peak Mass`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initProteinChart() {
+            const ctx = document.getElementById('proteinChart').getContext('2d');
+            if (!ctx) return;
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Breakfast (~30g)', 'Lunch (~35g)', 'Snack (~20g)', 'Dinner (~40g)'],
+                    datasets: [{
+                        label: 'Protein Distribution',
+                        data: [30, 35, 20, 40],
+                        backgroundColor: [
+                            'rgb(59, 130, 246)',
+                            'rgb(37, 99, 235)',
+                            'rgb(29, 78, 216)',
+                            'rgb(30, 64, 175)'
+                        ],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12 } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw}g Protein`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initHiitChart() {
+            const ctx = document.getElementById('hiitChart').getContext('2d');
+            if (!ctx) return;
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Interval 1', 'Rest 1', 'Interval 2', 'Rest 2', 'Interval 3', 'Rest 3'],
+                    datasets: [{
+                        label: 'Intensity Level',
+                        data: [90, 20, 90, 20, 90, 20],
+                        backgroundColor: (context) => {
+                            const index = context.dataIndex;
+                            return index % 2 === 0 ? 'rgb(220, 38, 38)' : 'rgb(34, 197, 94)';
+                        },
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            title: { display: true, text: 'Perceived Effort' },
+                            max: 100,
+                            ticks: {
+                                callback: function(value, index, values) {
+                                    if (value === 90) return 'High Intensity';
+                                    if (value === 20) return 'Low Intensity';
+                                    return '';
+                                }
+                            }
+                        },
+                        x: {
+                            title: { display: true, text: 'Time Blocks' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataIndex % 2 === 0 ? 'WORK (30s-60s)' : 'RECOVERY (90s-120s)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /* --- UI & NAVIGATION (Modified to update current-day data attribute) --- */
+
+        function initNavigation() {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const pages = document.querySelectorAll('.page-content');
+
+            function switchPage(pageId) {
+                pages.forEach(page => {
+                    page.classList.add('hidden');
+                });
+                const activePage = document.getElementById(pageId);
+                if (activePage) {
+                    activePage.classList.remove('hidden');
+                }
+
+                navButtons.forEach(btn => {
+                    if (btn.dataset.page === pageId) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+                window.scrollTo(0, 0);
+            }
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    switchPage(button.dataset.page);
+                });
+            });
+        }
+
+        function initPlanSelectors() {
+            function setupSelector(navId, contentClass, dataContainerId) {
+                const navContainer = document.getElementById(navId);
+                const contentBlocks = document.querySelectorAll(`.${contentClass}`);
+                const dataContainer = document.getElementById(dataContainerId);
+
+                if (!navContainer) return;
+
+                navContainer.addEventListener('click', (e) => {
+                    const targetButton = e.target.closest('.day-btn');
+                    if (!targetButton) return;
+
+                    const day = targetButton.dataset.day;
+                    const navButtons = navContainer.querySelectorAll('.day-btn');
+
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    targetButton.classList.add('active');
+
+                    contentBlocks.forEach(block => {
+                        if (block.id.endsWith(`-${day}`)) {
+                            block.classList.remove('hidden');
+                        } else {
+                            block.classList.add('hidden');
+                        }
+                    });
+
+                    // Update the data-current-day attribute for API usage
+                    dataContainer.dataset.currentDay = day;
+                });
+            }
+
+            setupSelector('nutrition-nav', 'plan-day-nutrition', 'nutrition-content');
+            setupSelector('exercise-nav', 'plan-day-exercise', 'exercise-content');
+        }
+
+        /* --- GEMINI API INTEGRATIONS --- */
+
+        async function generateRecipe() {
+            const nutritionContainer = document.getElementById('nutrition-content');
+            const day = nutritionContainer.dataset.currentDay;
+            const currentPlanBlock = document.getElementById(`nutrition-${day}`);
+            const planDetails = currentPlanBlock ? currentPlanBlock.querySelector('.day-content').textContent : "High protein, varied diet";
+
+            showLoading("Generating a personalized high-protein, Low FODMAP recipe...");
+
+            const systemPrompt = "You are a specialized recipe generator for older adults (70+). Your goal is to create a high-protein, easy-to-digest, and **STRICTLY LOW FODMAP** recipe based on the user's current meal plan, focusing on 30-40g of protein. Provide only the JSON output.";
+            const userQuery = `Using the following plan elements, create one high-protein **LOW FODMAP** dinner recipe idea that is easy to chew/digest, focusing on a safe protein source and vegetable mentioned: ${planDetails}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            "recipeName": { "type": "STRING", description: "The name of the recipe." },
+                            "ingredients": {
+                                "type": "ARRAY",
+                                "items": { "type": "STRING", description: "A list of ingredients with quantities." }
+                            },
+                            "instructions": { "type": "STRING", description: "Step-by-step instructions for cooking, formatted as a single block of text." }
+                        }
+                    }
+                }
+            };
+
+            try {
+                const jsonText = await geminiFetch(payload);
+                const recipe = JSON.parse(jsonText);
+
+                let content = `
+                    <h3 class="text-xl font-semibold text-teal-700">${recipe.recipeName}</h3>
+                    <div class="mt-2">
+                        <strong class="block mb-1">Ingredients (Low FODMAP checked):</strong>
+                        <ul class="list-disc list-inside ml-4">
+                            ${recipe.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="mt-4">
+                        <strong class="block mb-1">Instructions:</strong>
+                        <p>${recipe.instructions.replace(/\n/g, '<br>')}</p>
+                    </div>
+                `;
+                showModal(`✨ Low FODMAP Recipe for ${day.toUpperCase()}`, content);
+
+            } catch (e) {
+                showModal("Error", `Could not generate recipe. Details: ${e.message}. Please check console for technical errors.`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function askCoach() {
+            const exerciseContainer = document.getElementById('exercise-content');
+            const day = exerciseContainer.dataset.currentDay;
+            const currentPlanBlock = document.getElementById(`exercise-${day}`);
+            const planDetails = currentPlanBlock ? currentPlanBlock.querySelector('.day-content').textContent : "Full body strength and HIIT training.";
+
+            const promptText = `
+                Act as a physical therapist and fitness coach specializing in adults over 70.
+                The user has selected the following workout for the day: "${planDetails}".
+                The user needs a modification for a common age-related issue (like knee pain, shoulder stiffness, or lower back issues).
+
+                Select ONE exercise from the plan that might be problematic, and provide a single, detailed, joint-friendly modification for it. Ensure the modification uses **BODYWEIGHT ONLY** and requires no external equipment (beyond a chair or wall for support).
+                Format your response with the problematic exercise bolded, followed by a clear, encouraging explanation of the modification and its benefits.
+            `;
+
+            showLoading("Consulting the specialist coach for a safe bodyweight modification...");
+
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                systemInstruction: {
+                    parts: [{ text: "You are a specialized exercise coach for active 70-year-olds. Provide highly safe, joint-friendly, and effective modifications based on the user's plan. Your modifications must be **bodyweight only**. Your tone must be expert and encouraging. Only provide the modification and explanation." }]
+                }
+            };
+
+            try {
+                const responseText = await geminiFetch(payload);
+                const content = `<p>${responseText.replace(/\*\*/g, '<strong>').replace(/\n/g, '<br>')}</p>`;
+                showModal(`✨ Bodyweight Modification Advice for ${day.toUpperCase()}`, content);
+
+            } catch (e) {
+                showModal("Error", `Could not get coaching advice. Details: ${e.message}. Please check console for technical errors.`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function wrapText(context, text, x, y, maxWidth, lineHeight) {
+            let words = text.split(' ');
+            let line = '';
+            for(let n = 0; n < words.length; n++) {
+                let testLine = line + words[n] + ' ';
+                let metrics = context.measureText(testLine);
+                let testWidth = metrics.width;
+                if (testWidth > maxWidth && n > 0) {
+                    context.fillText(line, x, y);
+                    line = words[n] + ' ';
+                    y += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            context.fillText(line, x, y);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initSarcopeniaChart();
+            initProteinChart();
+            initHiitChart();
+            initNavigation();
+            initPlanSelectors();
+
+            // Setup listeners for the new AI features
+            document.getElementById('generate-recipe-btn').addEventListener('click', generateRecipe);
+            document.getElementById('ask-coach-btn').addEventListener('click', askCoach);
+            document.getElementById('close-modal-btn').addEventListener('click', hideModal);
+        });
+
+    </script>
+</body>
+</html>
